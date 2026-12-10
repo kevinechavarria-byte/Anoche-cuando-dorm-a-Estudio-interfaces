@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiencia Interactiva</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <div id="visor" class="visor">
+        <div id="camara" class="camara">
+
+            <!-- ESCENARIO 1: HABITACION (ÚNICO ACTIVO AL INICIO) -->
+            <section id="escenario-habitacion" class="escenario habitacion activo">
+                <!-- Capas de fondos del cuarto para transición suave -->
+                <div id="cuarto-fondo-1" class="capa-fondo-cuarto fondo-1 visible"></div>
+                <div id="cuarto-fondo-2" class="capa-fondo-cuarto fondo-2"></div>
+                <div id="cuarto-fondo-3" class="capa-fondo-cuarto fondo-3"></div>
+
+                <!-- Elementos de la habitación -->
+                <div id="cobija" class="cobija"></div>
+                <div id="sombra" class="sombra"></div>
+                <div id="sombra-acostada" class="sombra-acostada"></div>
+
+                <!-- Texto amarillo #FFD400 -->
+                <div id="caja-texto-habitacion" class="caja-texto-habitacion">
+                    <p id="texto-habitacion" class="texto-habitacion">Anoche cuando dormia...
+soñe</p>
+                </div>
+            </section>
+
+            <!-- ESCENARIO 2: BAÑOS -->
+            <section id="escenario-banos" class="escenario banos">
+                <div id="contenedor-cristal" class="contenedor-cristal">
+                    <div class="fondo-baldosas"></div>
+
+                    <div class="caja-texto-banos">
+                        <p class="texto-banos">Di, ¿por que acequia escondida,
+agua, vienes hasta mi,
+manantial de nueva vida
+de donde nunca bebi?</p>
+                    </div>
+
+                    <canvas id="canvas-empanado" class="canvas-empanado"></canvas>
+                    <canvas id="canvas-gotas" class="canvas-gotas"></canvas>
+                    <canvas id="canvas-grietas" class="canvas-grietas"></canvas>
+                </div>
+
+                <div id="capa-fragmentos" class="capa-fragmentos"></div>
+            </section>
+
+            <!-- ESCENARIO 3: BOSQUE -->
+            <section id="escenario-bosque" class="escenario bosque">
+                <div id="puerta" class="puerta" role="button" tabindex="0" aria-label="Abrir puerta"></div>
+            </section>
+
+            <!-- ESCENARIO 4: COLMENA -->
+            <section id="escenario-colmena" class="escenario colmena">
+                <div id="corazon" class="corazon"></div>
+                
+                <div id="caja-texto" class="caja-texto">
+                    <p id="texto-poema" class="texto-poema"></p>
+                </div>
+
+                <canvas id="canvas-abejas" class="canvas-abejas"></canvas>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

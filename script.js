@@ -2,6 +2,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const visor = document.getElementById("visor");
     const camara = document.getElementById("camara");
 
+    // Filtro SVG de onda acuosa
+    const turbulenciaAgua = document.getElementById("turbulencia-agua");
+
     // Escenarios
     const escenarioHabitacion = document.getElementById("escenario-habitacion");
     const escenarioBanos = document.getElementById("escenario-banos");
@@ -12,10 +15,28 @@ document.addEventListener("DOMContentLoaded", () => {
     const cuartoFondo1 = document.getElementById("cuarto-fondo-1");
     const cuartoFondo2 = document.getElementById("cuarto-fondo-2");
     const cuartoFondo3 = document.getElementById("cuarto-fondo-3");
+    const cuartoFondo4 = document.getElementById("cuarto-fondo-4");
+    const canvasBrillos = document.getElementById("canvas-brillos");
+    const ctxBrillos = canvasBrillos.getContext("2d");
+    const veloOscuro = document.getElementById("velo-oscuro");
+
     const cobija = document.getElementById("cobija");
     const sombra = document.getElementById("sombra");
     const sombraAcostada = document.getElementById("sombra-acostada");
     const cajaTextoHabitacion = document.getElementById("caja-texto-habitacion");
+
+    const nube = document.getElementById("nube");
+    const palabraBendita = document.getElementById("palabra-bendita");
+    const palabraIlusion = document.getElementById("palabra-ilusion");
+    const textoBenditaIlusion = document.getElementById("texto-bendita-ilusion");
+
+    const capaOjos = document.getElementById("capa-ojos");
+    const ojos = document.querySelectorAll(".ojo");
+    const cascadas = document.querySelectorAll(".cascada");
+    const canvasGotasCascada = document.getElementById("canvas-gotas-cascada");
+    const ctxGotasCascada = canvasGotasCascada.getContext("2d");
+    const capaTextosOjos = document.getElementById("capa-textos-ojos");
+    const aguaSubiendo = document.getElementById("agua-subiendo");
 
     // Elementos Baños
     const contenedorCristal = document.getElementById("contenedor-cristal");
@@ -39,6 +60,11 @@ document.addEventListener("DOMContentLoaded", () => {
     let sabanaListaParaClick = false;
     let enCuartoFondo2 = false;
     let enCuartoFondo3 = false;
+    let benditaClickeada = false;
+    let ilusionClickeada = false;
+    let ojosActivos = false;
+    let clicsEnOjos = 0;
+    let ondaAcuosaIniciada = false;
 
     // Estados de flujo de Baños, Bosque y Colmena
     let estaBorrando = false;
@@ -85,21 +111,147 @@ document.addEventListener("DOMContentLoaded", () => {
     animarCamara();
 
     // =========================================
-    // 2. ESCENARIO 1: SECUENCIA COMPLETA DE HABITACION
+    // 2. ANIMACIÓN DE ONDA ACUOSA LÍQUIDA (SVG TURBULENCE)
     // =========================================
-    // Paso A: A los 5s entra la sombra caminando desde la izquierda (dura 4.2s)
+    function iniciarOndaAcuosa() {
+        if (ondaAcuosaIniciada || !turbulenciaAgua) return;
+        ondaAcuosaIniciada = true;
+
+        let tiempoAgua = 0;
+        function bucleOndaAcuosa() {
+            if (aguaSubiendo.style.display === "none") return;
+            tiempoAgua += 0.025;
+            const freqX = 0.014 + Math.sin(tiempoAgua) * 0.004;
+            const freqY = 0.038 + Math.cos(tiempoAgua * 0.8) * 0.007;
+            turbulenciaAgua.setAttribute("baseFrequency", `${freqX.toFixed(4)} ${freqY.toFixed(4)}`);
+            requestAnimationFrame(bucleOndaAcuosa);
+        }
+        bucleOndaAcuosa();
+    }
+
+    // =========================================
+    // 3. SISTEMA DE BRILLOS Y DESTELLOS (CUARTO FONDO 4)
+    // =========================================
+    let brillosActivos = false;
+    let particulasBrillo = [];
+
+    class Destello {
+        constructor() {
+            this.reiniciar();
+        }
+
+        reiniciar() {
+            this.x = Math.random() * canvasBrillos.width;
+            this.y = Math.random() * canvasBrillos.height;
+            this.tamano = Math.random() * 6 + 3;
+            this.fase = Math.random() * Math.PI * 2;
+            this.velocidadFase = Math.random() * 0.04 + 0.02;
+            this.vx = (Math.random() - 0.5) * 0.25;
+            this.vy = -Math.random() * 0.3 - 0.1;
+        }
+
+        actualizar() {
+            this.fase += this.velocidadFase;
+            this.x += this.vx;
+            this.y += this.vy;
+
+            if (this.y < -15 || this.x < -15 || this.x > canvasBrillos.width + 15) {
+                this.reiniciar();
+                this.y = canvasBrillos.height + 10;
+            }
+        }
+
+        dibujar() {
+            const alfa = Math.max(0, Math.sin(this.fase));
+            if (alfa <= 0.02) return;
+
+            ctxBrillos.save();
+            ctxBrillos.translate(this.x, this.y);
+            ctxBrillos.globalAlpha = alfa * 0.85;
+
+            const grad = ctxBrillos.createRadialGradient(0, 0, 0, 0, 0, this.tamano * 2.2);
+            grad.addColorStop(0, "rgba(255, 250, 220, 0.95)");
+            grad.addColorStop(0.4, "rgba(210, 225, 255, 0.45)");
+            grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctxBrillos.fillStyle = grad;
+            ctxBrillos.beginPath();
+            ctxBrillos.arc(0, 0, this.tamano * 2.2, 0, Math.PI * 2);
+            ctxBrillos.fill();
+
+            ctxBrillos.strokeStyle = "rgba(255, 255, 255, 0.9)";
+            ctxBrillos.lineWidth = 1.2;
+            ctxBrillos.beginPath();
+            ctxBrillos.moveTo(-this.tamano * 1.8, 0);
+            ctxBrillos.lineTo(this.tamano * 1.8, 0);
+            ctxBrillos.moveTo(0, -this.tamano * 1.8);
+            ctxBrillos.lineTo(0, this.tamano * 1.8);
+            ctxBrillos.stroke();
+
+            ctxBrillos.restore();
+        }
+    }
+
+    function iniciarBrillos() {
+        if (brillosActivos) return;
+        brillosActivos = true;
+        canvasBrillos.classList.add("activo");
+        canvasBrillos.width = visor.clientWidth;
+        canvasBrillos.height = visor.clientHeight;
+
+        particulasBrillo = Array.from({ length: 42 }, () => new Destello());
+
+        function bucleBrillos() {
+            if (!escenarioHabitacion.classList.contains("activo")) return;
+            ctxBrillos.clearRect(0, 0, canvasBrillos.width, canvasBrillos.height);
+            for (const d of particulasBrillo) {
+                d.actualizar();
+                d.dibujar();
+            }
+            requestAnimationFrame(bucleBrillos);
+        }
+        bucleBrillos();
+    }
+
+    // =========================================
+    // 4. ANIMACIÓN DE NUBE (nube 1 -> 2 -> 3 -> 4 -> nube en 1s)
+    // =========================================
+    function reproducirAnimacionNube(alTerminar) {
+        const secuencia = [
+            "habitacion/nube 1.png",
+            "habitacion/nube 2.png",
+            "habitacion/nube 3.png",
+            "habitacion/nube 4.png",
+            "habitacion/nube.png"
+        ];
+
+        nube.classList.add("visible");
+        const intervalo = 250;
+
+        secuencia.forEach((ruta, idx) => {
+            setTimeout(() => {
+                nube.style.backgroundImage = `url('${ruta}')`;
+                if (idx === secuencia.length - 1 && typeof alTerminar === "function") {
+                    alTerminar();
+                }
+            }, idx * intervalo);
+        });
+    }
+
+    // =========================================
+    // 5. SECUENCIA COMPLETA DE HABITACION
+    // =========================================
     setTimeout(() => {
         sombra.classList.add("caminando");
 
-        // Paso B: 2 segundos después de que la sombra termine de aparecer (4.2s + 2s = 6.2s)
         setTimeout(() => {
-            cajaTextoHabitacion.classList.add("visible");
+            cajaTextoHabitacion.classList.add("mostrando");
+            requestAnimationFrame(() => cajaTextoHabitacion.classList.add("visible"));
 
-            // Paso C: Después de 5 segundos desaparece el texto y la sombra comienza a temblar
             setTimeout(() => {
                 cajaTextoHabitacion.classList.remove("visible");
 
                 setTimeout(() => {
+                    cajaTextoHabitacion.classList.remove("mostrando");
                     sombra.classList.remove("caminando");
                     sombra.classList.add("temblando");
                     sombraListaParaClick = true;
@@ -109,66 +261,284 @@ document.addEventListener("DOMContentLoaded", () => {
         }, 6200);
     }, 5000);
 
-    // Paso D: Clic en la sombra temblando -> desaparece al instante y aparece sombra acostada
     sombra.addEventListener("click", (e) => {
         e.stopPropagation();
         if (!sombraListaParaClick || sombraAcostadaActiva) return;
         sombraAcostadaActiva = true;
 
-        // Desaparece sin transición y aparece sombra acostada al instante
         sombra.style.display = "none";
         sombraAcostada.classList.add("visible");
 
-        // La sábana/cobija empieza a brillar ligeramente
         setTimeout(() => {
             cobija.classList.add("brillando");
             sabanaListaParaClick = true;
         }, 400);
     });
 
-    // Paso E: Clic en la sábana brillando -> elementos se desvanecen y cuarto(fondo 1) pasa a cuarto(fondo 2)
+    // Transición simultánea de cobija, sombra acostada y fondo 1 hacia cuarto(fondo 2)
     cobija.addEventListener("click", (e) => {
         e.stopPropagation();
         if (!sabanaListaParaClick || enCuartoFondo2) return;
         enCuartoFondo2 = true;
 
-        cobija.classList.remove("brillando");
-        cobija.classList.add("elemento-desvanecido");
-        sombraAcostada.classList.add("elemento-desvanecido");
-
-        // Transición suave de fondo 1 a fondo 2
+        // Coloca cuarto(fondo 2) listo debajo de cuarto(fondo 1)
         cuartoFondo2.classList.add("visible");
+
+        // Detiene el brillo pulsante y desvanece los tres elementos al mismo tiempo (1.6s)
+        cobija.classList.remove("brillando");
+
+        requestAnimationFrame(() => {
+            cobija.classList.add("desvanecer-simultaneo");
+            sombraAcostada.classList.add("desvanecer-simultaneo");
+            cuartoFondo1.classList.add("desvanecer-simultaneo");
+        });
+
         setTimeout(() => {
+            cobija.style.display = "none";
+            sombraAcostada.style.display = "none";
             cuartoFondo1.classList.remove("visible");
             escenarioHabitacion.style.cursor = "pointer";
-        }, 300);
+        }, 1650);
     });
 
-    // Paso F: Clic en cualquier lado estando en fondo 2 -> pasa a fondo 3 -> pasa a Baños
     escenarioHabitacion.addEventListener("click", () => {
-        if (!enCuartoFondo2) return;
+        if (!enCuartoFondo2 || enCuartoFondo3) return;
+        enCuartoFondo3 = true;
+        escenarioHabitacion.style.cursor = "default";
 
-        if (!enCuartoFondo3) {
-            enCuartoFondo3 = true;
-            cuartoFondo3.classList.add("visible");
+        cuartoFondo3.classList.add("visible");
+        requestAnimationFrame(() => {
+            cuartoFondo2.style.opacity = "0";
+        });
+        setTimeout(() => {
+            cuartoFondo2.classList.remove("visible");
+        }, 1600);
+
+        setTimeout(() => {
+            cuartoFondo4.classList.add("visible", "iluminando");
+            iniciarBrillos();
+
+            requestAnimationFrame(() => {
+                cuartoFondo3.style.opacity = "0";
+            });
             setTimeout(() => {
-                cuartoFondo2.classList.remove("visible");
-            }, 300);
-        } else {
-            // Al volver a hacer clic en fondo 3, pasa suavemente al escenario de Baños
-            escenarioHabitacion.style.cursor = "default";
-            escenarioBanos.classList.add("activo");
-            iniciarGotas();
-            inicializarEmpanado();
+                cuartoFondo3.classList.remove("visible");
+            }, 1600);
 
             setTimeout(() => {
-                escenarioHabitacion.classList.remove("activo");
-            }, 200);
-        }
+                reproducirAnimacionNube(() => {
+                    palabraBendita.classList.add("visible");
+                });
+            }, 3000);
+
+        }, 2000);
+    });
+
+    palabraBendita.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (benditaClickeada) return;
+        benditaClickeada = true;
+
+        palabraBendita.classList.add("flotando");
+
+        setTimeout(() => {
+            reproducirAnimacionNube(() => {
+                palabraIlusion.classList.add("visible");
+            });
+        }, 600);
+    });
+
+    palabraIlusion.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (ilusionClickeada) return;
+        ilusionClickeada = true;
+
+        veloOscuro.classList.add("activo");
+        palabraBendita.style.display = "none";
+        palabraIlusion.style.display = "none";
+        textoBenditaIlusion.classList.add("visible");
+
+        setTimeout(() => {
+            textoBenditaIlusion.classList.remove("visible");
+            veloOscuro.classList.remove("activo");
+            nube.classList.remove("visible");
+
+            escenarioHabitacion.classList.add("glitch-activo");
+            setTimeout(() => {
+                escenarioHabitacion.classList.remove("glitch-activo");
+            }, 600);
+
+            capaOjos.classList.add("activo");
+            ojosActivos = true;
+        }, 3200);
     });
 
     // =========================================
-    // 3. ESCENARIO 2: GOTAS RESBALANDO POR EL CRISTAL
+    // 6. GOTAS DE CASCADA + CLICS EN LOS 8 OJOS + AGUA LLENANDO Y EVAPORÁNDOSE EN EL BAÑO
+    // =========================================
+    let gotasCascada = [];
+    let gotasCascadaActivas = false;
+
+    class GotaCascada {
+        constructor() {
+            this.reiniciar(true);
+        }
+
+        reiniciar(inicioAleatorio = false) {
+            const activas = Array.from(cascadas).filter(c => c.classList.contains("activa"));
+            if (activas.length === 0) {
+                this.x = Math.random() * canvasGotasCascada.width;
+                this.y = -20;
+            } else {
+                const elegida = activas[Math.floor(Math.random() * activas.length)];
+                const estilos = getComputedStyle(elegida);
+                const leftPct = parseFloat(estilos.left) / visor.clientWidth;
+                const widthPct = parseFloat(estilos.width) / visor.clientWidth;
+                const topPct = parseFloat(estilos.top) / visor.clientHeight;
+
+                this.x = (leftPct + Math.random() * widthPct) * canvasGotasCascada.width;
+                this.y = inicioAleatorio
+                    ? (topPct + Math.random() * 0.6) * canvasGotasCascada.height
+                    : topPct * canvasGotasCascada.height;
+            }
+
+            this.radio = Math.random() * 2.2 + 1.2;
+            this.vy = Math.random() * 2.8 + 2.2;
+            this.vx = (Math.random() - 0.5) * 0.6;
+        }
+
+        actualizar() {
+            this.x += this.vx;
+            this.y += this.vy;
+            this.vy += 0.08;
+
+            if (this.y > canvasGotasCascada.height + 10) {
+                this.reiniciar(false);
+            }
+        }
+
+        dibujar() {
+            ctxGotasCascada.beginPath();
+            ctxGotasCascada.ellipse(this.x, this.y, this.radio * 0.7, this.radio * 1.8, 0, 0, Math.PI * 2);
+            ctxGotasCascada.fillStyle = "rgba(210, 242, 255, 0.65)";
+            ctxGotasCascada.fill();
+        }
+    }
+
+    function iniciarGotasCascada() {
+        if (gotasCascadaActivas) return;
+        gotasCascadaActivas = true;
+        canvasGotasCascada.classList.add("activo");
+        canvasGotasCascada.width = visor.clientWidth;
+        canvasGotasCascada.height = visor.clientHeight;
+
+        gotasCascada = Array.from({ length: 55 }, () => new GotaCascada());
+
+        function bucleGotasCascada() {
+            if (!escenarioHabitacion.classList.contains("activo")) return;
+            ctxGotasCascada.clearRect(0, 0, canvasGotasCascada.width, canvasGotasCascada.height);
+            for (const g of gotasCascada) {
+                g.actualizar();
+                g.dibujar();
+            }
+            requestAnimationFrame(bucleGotasCascada);
+        }
+        bucleGotasCascada();
+    }
+
+    const frasesOjos = [
+        "Que una.",
+        "fontana fluía.",
+        "dentro de.",
+        "De mi corazón."
+    ];
+
+    const nivelesDeslizamientoAgua = ["74%", "50%", "26%"];
+
+    function lanzarTextoDesdeOjo(ojoElemento, frase) {
+        const spanTexto = document.createElement("div");
+        spanTexto.className = "texto-ojo-flotante";
+        spanTexto.textContent = frase;
+
+        const centroX = ojoElemento.offsetLeft + ojoElemento.offsetWidth / 2;
+        const centroY = ojoElemento.offsetTop + ojoElemento.offsetHeight / 2;
+        let pctX = (centroX / visor.clientWidth) * 100;
+        let pctY = (centroY / visor.clientHeight) * 100;
+
+        pctX = Math.max(18, Math.min(82, pctX));
+        pctY = Math.max(16, Math.min(86, pctY));
+
+        spanTexto.style.left = `${pctX.toFixed(1)}%`;
+        spanTexto.style.top = `${pctY.toFixed(1)}%`;
+
+        capaTextosOjos.appendChild(spanTexto);
+
+        setTimeout(() => {
+            spanTexto.remove();
+        }, 3200);
+    }
+
+    ojos.forEach((ojo) => {
+        ojo.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!ojosActivos || clicsEnOjos >= 4) return;
+
+            const indiceOjo = parseInt(ojo.dataset.index, 10);
+            clicsEnOjos++;
+
+            // 1. Texto rojo #C70000 saliendo por encima del ojo
+            lanzarTextoDesdeOjo(ojo, frasesOjos[clicsEnOjos - 1]);
+
+            // 2. Activa suavemente la cascada en modo Trama + onda acuosa + gotas
+            if (cascadas[indiceOjo]) {
+                cascadas[indiceOjo].classList.add("activa");
+            }
+            iniciarOndaAcuosa();
+            iniciarGotasCascada();
+
+            // 3. Desliza suavemente el elemento agua hacia arriba
+            if (clicsEnOjos < 4) {
+                const desplazamientoY = nivelesDeslizamientoAgua[clicsEnOjos - 1];
+                aguaSubiendo.style.transform = `translate3d(0, ${desplazamientoY}, 0)`;
+            } else {
+                // 4º clic: aparecen suavemente el resto de las 8 cascadas
+                cascadas.forEach((c, idx) => {
+                    setTimeout(() => c.classList.add("activa"), idx * 90);
+                });
+
+                // Segundos después de "De mi corazón.":
+                // Paso 1: El agua llena por completo toda la pantalla (0%) sin transparencia para ocultar el cambio de escena
+                setTimeout(() => {
+                    aguaSubiendo.classList.add("llenando-pantalla");
+
+                    // Paso 2: Cuando la pantalla ya está 100% cubierta por el agua (1.75s),
+                    // cambiamos silenciosamente la habitación por el baño detrás del agua
+                    setTimeout(() => {
+                        escenarioBanos.classList.add("activo");
+                        iniciarGotas();
+                        inicializarEmpanado();
+                        escenarioHabitacion.classList.remove("activo");
+
+                        // Paso 3: Ya en el momento del baño, el agua vuelve al modo de fusión Trama
+                        // y desaparece suavemente como agua secándose sobre el cristal
+                        requestAnimationFrame(() => {
+                            aguaSubiendo.classList.remove("llenando-pantalla");
+                            aguaSubiendo.classList.add("secandose-en-bano");
+                        });
+
+                        // Limpia la capa de agua una vez que terminó de secarse
+                        setTimeout(() => {
+                            aguaSubiendo.style.display = "none";
+                        }, 2500);
+
+                    }, 1750);
+                }, 2200);
+            }
+        });
+    });
+
+    // =========================================
+    // 7. ESCENARIO 2: BAÑOS (GOTAS, EMPAÑADO Y VIDRIO)
     // =========================================
     let gotas = [];
     let gotasIniciadas = false;
@@ -257,9 +627,6 @@ document.addEventListener("DOMContentLoaded", () => {
         bucleGotas();
     }
 
-    // =========================================
-    // 4. EMPAÑADO(1) CON DIFUMINADO Y ESPERA DE 3s
-    // =========================================
     const imgEmpanado = new Image();
     imgEmpanado.src = "baños/empañado(1).png";
 
@@ -336,7 +703,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 empanadoDesaparecido = true;
                 estaBorrando = false;
 
-                // Solo se habilita el bosque debajo cuando ya estamos en el tramo final de baños
                 escenarioBosque.classList.add("visible-debajo");
 
                 setTimeout(() => {
@@ -369,9 +735,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // =========================================
-    // 5. GRIETAS OSCURAS Y QUIEBRE DE VIDRIO DESDE EL ÚLTIMO CLIC
-    // =========================================
     function dibujarGrietaOscura(x, y, intensidad) {
         ctxGrietas.save();
 
@@ -458,7 +821,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         setTimeout(() => {
             escenarioBanos.classList.remove("activo");
-            escenarioBanos.style.display = "none";
         }, 1450);
     }
 
@@ -512,7 +874,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =========================================
-    // 6. ESCENARIO 3 Y 4: BOSQUE -> COLMENA + ABEJAS + TEXTO (SIN TILDES)
+    // 8. ESCENARIO 3 Y 4: BOSQUE -> COLMENA + ABEJAS + TEXTO (SIN TILDES)
     // =========================================
     const mensajeColmena = "que una colmena tenia\ndentro de mi corazon.";
 

@@ -1,0 +1,283 @@
+@font-face {
+    font-family: 'XTypewriterBold';
+    src: url('fuentes/XTypewriter-Bold.ttf') format('truetype');
+    font-weight: bold;
+    font-style: normal;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+.visor {
+    position: relative;
+    width: 100%;
+    max-width: 1000px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background-color: #000;
+    container-type: inline-size;
+}
+
+.camara {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    will-change: transform;
+}
+
+.escenario {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 1.2s ease-in-out;
+}
+
+.escenario.activo {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* =========================================
+   ESCENARIO 1: BAÑOS, GOTAS, EMPAÑADO Y CRISTAL
+   ========================================= */
+.banos {
+    z-index: 3;
+}
+
+.contenedor-cristal {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.fondo-baldosas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('baños/baldosas.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    z-index: 1;
+}
+
+.caja-texto-banos {
+    position: absolute;
+    top: 37.3%;
+    left: 26.9%;
+    width: 46.2%;
+    height: 25.4%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1.5%;
+    z-index: 2;
+    user-select: none;
+}
+
+.texto-banos {
+    font-family: 'XTypewriterBold', 'Courier New', monospace;
+    color: #31317B;
+    font-size: 2.35cqw;
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+.canvas-empanado {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+    cursor: grab;
+    backdrop-filter: blur(2px);
+    opacity: 1;
+    transition: opacity 1.6s ease-in-out, backdrop-filter 1.6s ease-in-out;
+}
+
+.canvas-empanado:active {
+    cursor: grabbing;
+}
+
+/* Estado cuando han pasado los 5 segundos tras empezar a borrar */
+.canvas-empanado.desvanecido {
+    opacity: 0;
+    backdrop-filter: none;
+    pointer-events: none;
+}
+
+.canvas-gotas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 4;
+    pointer-events: none;
+}
+
+.canvas-grietas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* Cuando ya no está el empañado, el escenario muestra cursor de interacción */
+.banos.listo-para-romper {
+    cursor: pointer;
+}
+
+/* Animación de sacudida breve en los clics 1 y 2 */
+@keyframes sacudidaImpacto {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 4px); }
+    40% { transform: translate(6px, -4px); }
+    60% { transform: translate(-4px, -2px); }
+    80% { transform: translate(4px, 2px); }
+    100% { transform: translate(0, 0); }
+}
+
+.sacudida {
+    animation: sacudidaImpacto 0.25s ease-out;
+}
+
+/* Fragmentos de cristal al 3er clic */
+.capa-fragmentos {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 6;
+    pointer-events: none;
+    perspective: 800px;
+}
+
+.fragmento-cristal {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('baños/baldosas.png');
+    background-size: 100% 100%;
+    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.7);
+    will-change: transform, opacity;
+    transition: transform 1.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1.1s ease-in;
+}
+
+/* =========================================
+   ESCENARIO 2: BOSQUE Y PUERTA
+   ========================================= */
+.bosque {
+    background-image: url('bosque/bosque(fondo).png');
+    transform-origin: 50% 51.2%;
+    transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 1.2s ease-in-out;
+    z-index: 2;
+}
+
+.bosque.acercando {
+    transform: scale(2.8);
+}
+
+.puerta {
+    position: absolute;
+    top: 26.2%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 21.2%;
+    height: 50%;
+    background-image: url('bosque/Puerta(cerrada).png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    cursor: pointer;
+    transition: filter 0.2s ease;
+}
+
+.puerta:hover {
+    filter: brightness(1.1);
+}
+
+.puerta.abierta {
+    background-image: url('bosque/Puerta(abierta).png');
+}
+
+/* =========================================
+   ESCENARIO 3: COLMENA, CORAZÓN Y TEXTO
+   ========================================= */
+.colmena {
+    background-image: url('colmena/colmena(fondo).png');
+    z-index: 1;
+}
+
+.corazon {
+    position: absolute;
+    top: 27.6%;
+    left: 39.8%;
+    width: 20.3%;
+    height: 42.1%;
+    transform: rotate(2.5deg);
+    background-image: url('colmena/corazon(gif 2).gif');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+.caja-texto {
+    position: absolute;
+    top: 81.2%;
+    left: 3.1%;
+    width: 38.1%;
+    height: 14.3%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 1% 1.5%;
+    z-index: 4;
+}
+
+.texto-poema {
+    font-family: 'XTypewriterBold', 'Courier New', monospace;
+    color: #0000FE;
+    font-size: 2.35cqw;
+    line-height: 1.35;
+    white-space: pre-line;
+}
+
+.texto-poema.escribiendo::after {
+    content: '|';
+    margin-left: 2px;
+    animation: parpadeoCursor 0.7s infinite;
+}
+
+@keyframes parpadeoCursor {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+.canvas-abejas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 5;
+}

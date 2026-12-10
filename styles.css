@@ -37,6 +37,7 @@ body {
     will-change: transform;
 }
 
+/* Todos los escenarios nacen ocultos excepto el que tiene .activo */
 .escenario {
     position: absolute;
     inset: 0;
@@ -45,17 +46,194 @@ body {
     background-size: 100% 100%;
     background-repeat: no-repeat;
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
-    transition: opacity 1.2s ease-in-out;
+    transition: opacity 1.2s ease-in-out, visibility 1.2s ease-in-out;
 }
 
 .escenario.activo {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
 }
 
 /* =========================================
-   ESCENARIO 1: BAÑOS, GOTAS, EMPAÑADO Y CRISTAL
+   ESCENARIO 1: HABITACION (FONDOS 1, 2, 3 Y ELEMENTOS)
+   ========================================= */
+.habitacion {
+    z-index: 4;
+}
+
+.capa-fondo-cuarto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.4s ease-in-out;
+    z-index: 1;
+}
+
+.capa-fondo-cuarto.visible {
+    opacity: 1;
+}
+
+.fondo-1 {
+    background-image: url('habitacion/cuarto(fondo 1).png');
+}
+
+.fondo-2 {
+    background-image: url('habitacion/cuarto(fondo 2).png');
+}
+
+.fondo-3 {
+    background-image: url('habitacion/cuarto(fondo 3).png');
+}
+
+/* Cobija / Sabana */
+.cobija {
+    position: absolute;
+    top: 44.5%;
+    left: 14.9%;
+    width: 53.0%;
+    height: 55.5%;
+    background-image: url('habitacion/cobija.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+    transition: opacity 1.4s ease-in-out, filter 0.4s ease;
+}
+
+/* Brillo sutil de invitación en la cobija tras acostarse la sombra */
+@keyframes brilloSabana {
+    0%, 100% {
+        filter: brightness(1) drop-shadow(0 0 0px rgba(255, 212, 0, 0));
+    }
+    50% {
+        filter: brightness(1.16) drop-shadow(0 0 12px rgba(255, 235, 150, 0.55));
+    }
+}
+
+.cobija.brillando {
+    pointer-events: auto;
+    cursor: pointer;
+    animation: brilloSabana 2.2s infinite ease-in-out;
+}
+
+/* Sombra(gif) entrando desde la izquierda */
+.sombra {
+    position: absolute;
+    top: 25.0%;
+    left: 0%;
+    width: 51.2%;
+    height: 75.0%;
+    background-image: url('habitacion/sombra(gif).gif');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    z-index: 3;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    transform: translateX(-100%);
+    transform-origin: bottom center;
+}
+
+.sombra.caminando {
+    animation: caminarSombra 4.2s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes caminarSombra {
+    0% { opacity: 0; transform: translate3d(-100%, 0%, 0) rotate(0deg); }
+    12% { opacity: 1; transform: translate3d(-82%, -1.6%, 0) rotate(1.2deg); }
+    25% { opacity: 1; transform: translate3d(-65%, 0.4%, 0) rotate(-0.8deg); }
+    38% { opacity: 1; transform: translate3d(-48%, -1.5%, 0) rotate(1.1deg); }
+    52% { opacity: 1; transform: translate3d(-32%, 0.3%, 0) rotate(-0.7deg); }
+    66% { opacity: 1; transform: translate3d(-18%, -1.2%, 0) rotate(0.8deg); }
+    80% { opacity: 1; transform: translate3d(-7%, 0.2%, 0) rotate(-0.4deg); }
+    92% { opacity: 1; transform: translate3d(-1.5%, -0.4%, 0) rotate(0.2deg); }
+    100% { opacity: 1; transform: translate3d(0%, 0%, 0) rotate(0deg); }
+}
+
+/* Temblor de la sombra tras desaparecer el texto */
+@keyframes temblorSombra {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    20% { transform: translate(-3px, 1px) rotate(-0.6deg); }
+    40% { transform: translate(3px, -1px) rotate(0.6deg); }
+    60% { transform: translate(-2px, -1px) rotate(-0.4deg); }
+    80% { transform: translate(2px, 1px) rotate(0.4deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+}
+
+.sombra.temblando {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+    cursor: pointer;
+    animation: temblorSombra 0.22s infinite linear;
+}
+
+/* Sombra acostada (aparece al instante y se desvanece suavemente al tocar la sábana) */
+.sombra-acostada {
+    position: absolute;
+    top: 35.4%;
+    left: 49.9%;
+    width: 23.9%;
+    height: 29.0%;
+    background-image: url('habitacion/sombra acostada.png');
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    z-index: 4;
+    display: none;
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 1.4s ease-in-out;
+}
+
+.sombra-acostada.visible {
+    display: block;
+}
+
+/* Texto de la habitación (#FFD400) */
+.caja-texto-habitacion {
+    position: absolute;
+    top: 46.5%;
+    left: 44.8%;
+    width: 47.7%;
+    height: 21.1%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 1% 1.5%;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+
+.caja-texto-habitacion.visible {
+    opacity: 1;
+}
+
+.texto-habitacion {
+    font-family: 'XTypewriterBold', 'Courier New', monospace;
+    color: #FFD400;
+    font-size: 2.35cqw;
+    line-height: 1.4;
+    white-space: pre-line;
+}
+
+/* Clase auxiliar para desvanecer elementos suavemente */
+.elemento-desvanecido {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+/* =========================================
+   ESCENARIO 2: BAÑOS, GOTAS, EMPAÑADO Y VIDRIO
    ========================================= */
 .banos {
     z-index: 3;
@@ -109,7 +287,8 @@ body {
     height: 100%;
     z-index: 3;
     cursor: grab;
-    backdrop-filter: blur(2px);
+    backdrop-filter: blur(11px);
+    -webkit-backdrop-filter: blur(11px);
     opacity: 1;
     transition: opacity 1.6s ease-in-out, backdrop-filter 1.6s ease-in-out;
 }
@@ -118,10 +297,10 @@ body {
     cursor: grabbing;
 }
 
-/* Estado cuando han pasado los 5 segundos tras empezar a borrar */
 .canvas-empanado.desvanecido {
     opacity: 0;
-    backdrop-filter: none;
+    backdrop-filter: blur(0px);
+    -webkit-backdrop-filter: blur(0px);
     pointer-events: none;
 }
 
@@ -143,18 +322,16 @@ body {
     pointer-events: none;
 }
 
-/* Cuando ya no está el empañado, el escenario muestra cursor de interacción */
 .banos.listo-para-romper {
     cursor: pointer;
 }
 
-/* Animación de sacudida breve en los clics 1 y 2 */
 @keyframes sacudidaImpacto {
     0% { transform: translate(0, 0); }
-    20% { transform: translate(-6px, 4px); }
-    40% { transform: translate(6px, -4px); }
-    60% { transform: translate(-4px, -2px); }
-    80% { transform: translate(4px, 2px); }
+    20% { transform: translate(-7px, 5px); }
+    40% { transform: translate(7px, -4px); }
+    60% { transform: translate(-5px, -3px); }
+    80% { transform: translate(4px, 3px); }
     100% { transform: translate(0, 0); }
 }
 
@@ -162,7 +339,6 @@ body {
     animation: sacudidaImpacto 0.25s ease-out;
 }
 
-/* Fragmentos de cristal al 3er clic */
 .capa-fragmentos {
     position: absolute;
     inset: 0;
@@ -170,29 +346,33 @@ body {
     height: 100%;
     z-index: 6;
     pointer-events: none;
-    perspective: 800px;
+    perspective: 950px;
+    transform-style: preserve-3d;
 }
 
-.fragmento-cristal {
+.esquirla-vidrio {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    background-image: url('baños/baldosas.png');
-    background-size: 100% 100%;
-    box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.7);
     will-change: transform, opacity;
-    transition: transform 1.25s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 1.1s ease-in;
+    transition: transform 1.45s cubic-bezier(0.22, 0.61, 0.36, 1), opacity 1.3s ease-in;
 }
 
 /* =========================================
-   ESCENARIO 2: BOSQUE Y PUERTA
+   ESCENARIO 3: BOSQUE Y PUERTA
    ========================================= */
 .bosque {
     background-image: url('bosque/bosque(fondo).png');
     transform-origin: 50% 51.2%;
-    transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 1.2s ease-in-out;
+    transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 1.2s ease-in-out, visibility 1.2s ease-in-out;
     z-index: 2;
+}
+
+.bosque.visible-debajo {
+    opacity: 1;
+    visibility: visible;
+    transition: transform 2.2s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
 .bosque.acercando {
@@ -222,7 +402,7 @@ body {
 }
 
 /* =========================================
-   ESCENARIO 3: COLMENA, CORAZÓN Y TEXTO
+   ESCENARIO 4: COLMENA, CORAZÓN Y TEXTO
    ========================================= */
 .colmena {
     background-image: url('colmena/colmena(fondo).png');

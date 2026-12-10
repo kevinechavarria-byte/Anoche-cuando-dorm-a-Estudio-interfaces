@@ -3,9 +3,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const camara = document.getElementById("camara");
 
     // Escenarios
+    const escenarioHabitacion = document.getElementById("escenario-habitacion");
     const escenarioBanos = document.getElementById("escenario-banos");
     const escenarioBosque = document.getElementById("escenario-bosque");
     const escenarioColmena = document.getElementById("escenario-colmena");
+
+    // Elementos Habitación
+    const cuartoFondo1 = document.getElementById("cuarto-fondo-1");
+    const cuartoFondo2 = document.getElementById("cuarto-fondo-2");
+    const cuartoFondo3 = document.getElementById("cuarto-fondo-3");
+    const cobija = document.getElementById("cobija");
+    const sombra = document.getElementById("sombra");
+    const sombraAcostada = document.getElementById("sombra-acostada");
+    const cajaTextoHabitacion = document.getElementById("caja-texto-habitacion");
 
     // Elementos Baños
     const contenedorCristal = document.getElementById("contenedor-cristal");
@@ -23,16 +33,24 @@ document.addEventListener("DOMContentLoaded", () => {
     const canvasAbejas = document.getElementById("canvas-abejas");
     const ctxAbejas = canvasAbejas.getContext("2d");
 
-    // Estados de flujo
+    // Estados de flujo de Habitación
+    let sombraListaParaClick = false;
+    let sombraAcostadaActiva = false;
+    let sabanaListaParaClick = false;
+    let enCuartoFondo2 = false;
+    let enCuartoFondo3 = false;
+
+    // Estados de flujo de Baños, Bosque y Colmena
     let estaBorrando = false;
     let temporizadorIniciado = false;
     let empanadoDesaparecido = false;
+    let listoParaRomper = false;
     let clicsCristal = 0;
     let cristalRoto = false;
     let transicionColmenaIniciada = false;
 
     // =========================================
-    // 1. SEGUIMIENTO SUAVE AL CURSOR (SE DETIENE AL BORRAR)
+    // 1. SEGUIMIENTO SUAVE AL CURSOR
     // =========================================
     let objetivoX = 0;
     let objetivoY = 0;
@@ -44,7 +62,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const zoomBase = 1.08;
 
     visor.addEventListener("mousemove", (e) => {
-        // Si está manteniendo clic para borrar empañado, la pantalla se queda quieta
         if (estaBorrando) return;
 
         const rect = visor.getBoundingClientRect();
@@ -56,7 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function animarCamara() {
-        // Solo interpola el movimiento cuando NO se está borrando
         if (!estaBorrando) {
             actualX += (objetivoX - actualX) * suavizado;
             actualY += (objetivoY - actualY) * suavizado;
@@ -69,10 +85,94 @@ document.addEventListener("DOMContentLoaded", () => {
     animarCamara();
 
     // =========================================
-    // 2. ESCENARIO 1: GOTAS RESBALANDO
+    // 2. ESCENARIO 1: SECUENCIA COMPLETA DE HABITACION
+    // =========================================
+    // Paso A: A los 5s entra la sombra caminando desde la izquierda (dura 4.2s)
+    setTimeout(() => {
+        sombra.classList.add("caminando");
+
+        // Paso B: 2 segundos después de que la sombra termine de aparecer (4.2s + 2s = 6.2s)
+        setTimeout(() => {
+            cajaTextoHabitacion.classList.add("visible");
+
+            // Paso C: Después de 5 segundos desaparece el texto y la sombra comienza a temblar
+            setTimeout(() => {
+                cajaTextoHabitacion.classList.remove("visible");
+
+                setTimeout(() => {
+                    sombra.classList.remove("caminando");
+                    sombra.classList.add("temblando");
+                    sombraListaParaClick = true;
+                }, 600);
+            }, 5000);
+
+        }, 6200);
+    }, 5000);
+
+    // Paso D: Clic en la sombra temblando -> desaparece al instante y aparece sombra acostada
+    sombra.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!sombraListaParaClick || sombraAcostadaActiva) return;
+        sombraAcostadaActiva = true;
+
+        // Desaparece sin transición y aparece sombra acostada al instante
+        sombra.style.display = "none";
+        sombraAcostada.classList.add("visible");
+
+        // La sábana/cobija empieza a brillar ligeramente
+        setTimeout(() => {
+            cobija.classList.add("brillando");
+            sabanaListaParaClick = true;
+        }, 400);
+    });
+
+    // Paso E: Clic en la sábana brillando -> elementos se desvanecen y cuarto(fondo 1) pasa a cuarto(fondo 2)
+    cobija.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!sabanaListaParaClick || enCuartoFondo2) return;
+        enCuartoFondo2 = true;
+
+        cobija.classList.remove("brillando");
+        cobija.classList.add("elemento-desvanecido");
+        sombraAcostada.classList.add("elemento-desvanecido");
+
+        // Transición suave de fondo 1 a fondo 2
+        cuartoFondo2.classList.add("visible");
+        setTimeout(() => {
+            cuartoFondo1.classList.remove("visible");
+            escenarioHabitacion.style.cursor = "pointer";
+        }, 300);
+    });
+
+    // Paso F: Clic en cualquier lado estando en fondo 2 -> pasa a fondo 3 -> pasa a Baños
+    escenarioHabitacion.addEventListener("click", () => {
+        if (!enCuartoFondo2) return;
+
+        if (!enCuartoFondo3) {
+            enCuartoFondo3 = true;
+            cuartoFondo3.classList.add("visible");
+            setTimeout(() => {
+                cuartoFondo2.classList.remove("visible");
+            }, 300);
+        } else {
+            // Al volver a hacer clic en fondo 3, pasa suavemente al escenario de Baños
+            escenarioHabitacion.style.cursor = "default";
+            escenarioBanos.classList.add("activo");
+            iniciarGotas();
+            inicializarEmpanado();
+
+            setTimeout(() => {
+                escenarioHabitacion.classList.remove("activo");
+            }, 200);
+        }
+    });
+
+    // =========================================
+    // 3. ESCENARIO 2: GOTAS RESBALANDO POR EL CRISTAL
     // =========================================
     let gotas = [];
-    const cantidadGotas = 32;
+    let gotasIniciadas = false;
+    const cantidadGotas = 34;
 
     class Gota {
         constructor() {
@@ -90,7 +190,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         actualizar() {
-            // Pausa breves instantes como gotas reales por tensión superficial
             if (Math.random() < 0.03) {
                 this.velocidadY *= 0.4;
             } else {
@@ -101,7 +200,6 @@ document.addEventListener("DOMContentLoaded", () => {
             this.x += Math.sin(this.wobble) * 0.22;
             this.y += this.velocidadY;
 
-            // Guarda puntos de la estela húmeda
             this.estela.push({ x: this.x, y: this.y, r: this.radio * 0.45 });
             if (this.estela.length > 28) {
                 this.estela.shift();
@@ -113,7 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         dibujar() {
-            // Estela de agua detrás de la gota
             for (let i = 0; i < this.estela.length; i++) {
                 const punto = this.estela[i];
                 const alfa = (i / this.estela.length) * 0.22;
@@ -123,7 +220,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 ctxGotas.fill();
             }
 
-            // Cuerpo de la gota con reflejo especular
             ctxGotas.save();
             ctxGotas.beginPath();
             ctxGotas.ellipse(this.x, this.y, this.radio * 0.85, this.radio * 1.25, 0, 0, Math.PI * 2);
@@ -133,7 +229,6 @@ document.addEventListener("DOMContentLoaded", () => {
             ctxGotas.fill();
             ctxGotas.stroke();
 
-            // Brillo interno de la gota
             ctxGotas.beginPath();
             ctxGotas.arc(this.x - this.radio * 0.25, this.y - this.radio * 0.35, this.radio * 0.3, 0, Math.PI * 2);
             ctxGotas.fillStyle = "rgba(255, 255, 255, 0.85)";
@@ -143,6 +238,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function iniciarGotas() {
+        if (gotasIniciadas) return;
+        gotasIniciadas = true;
+
         canvasGotas.width = visor.clientWidth;
         canvasGotas.height = visor.clientHeight;
         gotas = Array.from({ length: cantidadGotas }, () => new Gota());
@@ -159,16 +257,15 @@ document.addEventListener("DOMContentLoaded", () => {
         bucleGotas();
     }
 
-    iniciarGotas();
-
     // =========================================
-    // 3. EMPAÑADO(1) Y BORRADO AL HACER CLIC
+    // 4. EMPAÑADO(1) CON DIFUMINADO Y ESPERA DE 3s
     // =========================================
     const imgEmpanado = new Image();
     imgEmpanado.src = "baños/empañado(1).png";
 
     let ultimoPuntoX = null;
     let ultimoPuntoY = null;
+    let trazosLimpieza = 0;
 
     function inicializarEmpanado() {
         canvasEmpanado.width = visor.clientWidth;
@@ -181,19 +278,15 @@ document.addEventListener("DOMContentLoaded", () => {
             ctxEmpanado.drawImage(imgEmpanado, 0, 0, canvasEmpanado.width, canvasEmpanado.height);
         }
 
-        // Vaho húmedo adicional sobre el elemento empañado(1)
         const gradienteVaho = ctxEmpanado.createRadialGradient(
-            canvasEmpanado.width * 0.5, canvasEmpanado.height * 0.5, canvasEmpanado.width * 0.1,
-            canvasEmpanado.width * 0.5, canvasEmpanado.height * 0.5, canvasEmpanado.width * 0.7
+            canvasEmpanado.width * 0.5, canvasEmpanado.height * 0.5, canvasEmpanado.width * 0.08,
+            canvasEmpanado.width * 0.5, canvasEmpanado.height * 0.5, canvasEmpanado.width * 0.72
         );
-        gradienteVaho.addColorStop(0, "rgba(235, 245, 255, 0.35)");
-        gradienteVaho.addColorStop(1, "rgba(205, 228, 245, 0.55)");
+        gradienteVaho.addColorStop(0, "rgba(225, 238, 250, 0.68)");
+        gradienteVaho.addColorStop(1, "rgba(195, 218, 238, 0.85)");
         ctxEmpanado.fillStyle = gradienteVaho;
         ctxEmpanado.fillRect(0, 0, canvasEmpanado.width, canvasEmpanado.height);
     }
-
-    imgEmpanado.onload = inicializarEmpanado;
-    setTimeout(inicializarEmpanado, 100);
 
     function borrarEmpanadoEnPunto(e) {
         const rect = canvasEmpanado.getBoundingClientRect();
@@ -204,11 +297,11 @@ document.addEventListener("DOMContentLoaded", () => {
         const y = (e.clientY - rect.top) * scaleY;
 
         ctxEmpanado.globalCompositeOperation = "destination-out";
-        const radioPincel = canvasEmpanado.width * 0.065;
+        const radioPincel = canvasEmpanado.width * 0.07;
 
         const gradienteBorrado = ctxEmpanado.createRadialGradient(x, y, radioPincel * 0.25, x, y, radioPincel);
         gradienteBorrado.addColorStop(0, "rgba(0, 0, 0, 1)");
-        gradienteBorrado.addColorStop(0.65, "rgba(0, 0, 0, 0.75)");
+        gradienteBorrado.addColorStop(0.65, "rgba(0, 0, 0, 0.8)");
         gradienteBorrado.addColorStop(1, "rgba(0, 0, 0, 0)");
 
         ctxEmpanado.fillStyle = gradienteBorrado;
@@ -217,9 +310,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ctxEmpanado.fill();
 
         if (ultimoPuntoX !== null && ultimoPuntoY !== null) {
-            ctxEmpanado.lineWidth = radioPincel * 1.3;
+            ctxEmpanado.lineWidth = radioPincel * 1.35;
             ctxEmpanado.lineCap = "round";
-            ctxEmpanado.strokeStyle = "rgba(0, 0, 0, 0.65)";
+            ctxEmpanado.strokeStyle = "rgba(0, 0, 0, 0.7)";
             ctxEmpanado.beginPath();
             ctxEmpanado.moveTo(ultimoPuntoX, ultimoPuntoY);
             ctxEmpanado.lineTo(x, y);
@@ -228,22 +321,35 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ultimoPuntoX = x;
         ultimoPuntoY = y;
+        trazosLimpieza++;
 
-        // Inicia la cuenta regresiva de 5 segundos la primera vez que empieza a borrar
+        const blurRestante = Math.max(0, 11 - trazosLimpieza * 0.22);
+        canvasEmpanado.style.backdropFilter = `blur(${blurRestante.toFixed(1)}px)`;
+        canvasEmpanado.style.webkitBackdropFilter = `blur(${blurRestante.toFixed(1)}px)`;
+
         if (!temporizadorIniciado) {
             temporizadorIniciado = true;
             setTimeout(() => {
                 canvasEmpanado.classList.add("desvanecido");
+                canvasEmpanado.style.backdropFilter = "blur(0px)";
+                canvasEmpanado.style.webkitBackdropFilter = "blur(0px)";
                 empanadoDesaparecido = true;
-                estaBorrando = false; // Libera la cámara por si seguía presionado
-                escenarioBanos.classList.add("listo-para-romper");
+                estaBorrando = false;
+
+                // Solo se habilita el bosque debajo cuando ya estamos en el tramo final de baños
+                escenarioBosque.classList.add("visible-debajo");
+
+                setTimeout(() => {
+                    listoParaRomper = true;
+                    escenarioBanos.classList.add("listo-para-romper");
+                }, 3000);
+
             }, 5000);
         }
     }
 
-    // Al presionar clic sobre empañado(1): detiene cámara y empieza a borrar
     canvasEmpanado.addEventListener("mousedown", (e) => {
-        if (empanadoDesaparecido) return;
+        if (!escenarioBanos.classList.contains("activo") || empanadoDesaparecido) return;
         estaBorrando = true;
         ultimoPuntoX = null;
         ultimoPuntoY = null;
@@ -255,7 +361,6 @@ document.addEventListener("DOMContentLoaded", () => {
         borrarEmpanadoEnPunto(e);
     });
 
-    // Al soltar el clic en cualquier parte: la cámara vuelve a moverse
     window.addEventListener("mouseup", () => {
         if (estaBorrando) {
             estaBorrando = false;
@@ -265,95 +370,128 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     // =========================================
-    // 4. FRAGMENTAR Y QUEBRAR PANTALLA EN 3 CLICS
+    // 5. GRIETAS OSCURAS Y QUIEBRE DE VIDRIO DESDE EL ÚLTIMO CLIC
     // =========================================
-    function dibujarGrieta(x, y, intensidad) {
+    function dibujarGrietaOscura(x, y, intensidad) {
         ctxGrietas.save();
-        ctxGrietas.strokeStyle = "rgba(255, 255, 255, 0.85)";
-        ctxGrietas.shadowColor = "rgba(180, 220, 255, 0.9)";
-        ctxGrietas.shadowBlur = 4;
 
-        const ramas = 9 + intensidad * 4;
+        const ramas = 10 + intensidad * 4;
         for (let i = 0; i < ramas; i++) {
             let cx = x;
             let cy = y;
-            let angulo = (Math.PI * 2 * i) / ramas + (Math.random() - 0.5) * 0.35;
-            const segmentos = 4 + Math.floor(Math.random() * 4);
+            let angulo = (Math.PI * 2 * i) / ramas + (Math.random() - 0.5) * 0.4;
+            const segmentos = 5 + Math.floor(Math.random() * 4);
 
-            ctxGrietas.beginPath();
-            ctxGrietas.moveTo(cx, cy);
-            ctxGrietas.lineWidth = Math.random() * 1.6 + 0.6;
-
+            const puntos = [{ x: cx, y: cy }];
             for (let s = 0; s < segmentos; s++) {
-                const largo = (Math.random() * 35 + 20) * (1 + intensidad * 0.35);
+                const largo = (Math.random() * 38 + 22) * (1 + intensidad * 0.35);
                 angulo += (Math.random() - 0.5) * 0.55;
                 cx += Math.cos(angulo) * largo;
                 cy += Math.sin(angulo) * largo;
-                ctxGrietas.lineTo(cx, cy);
+                puntos.push({ x: cx, y: cy });
             }
+
+            ctxGrietas.beginPath();
+            ctxGrietas.moveTo(puntos[0].x + 1, puntos[0].y + 1);
+            for (let p = 1; p < puntos.length; p++) {
+                ctxGrietas.lineTo(puntos[p].x + 1, puntos[p].y + 1);
+            }
+            ctxGrietas.strokeStyle = "rgba(210, 230, 245, 0.45)";
+            ctxGrietas.lineWidth = 1.2;
+            ctxGrietas.stroke();
+
+            ctxGrietas.beginPath();
+            ctxGrietas.moveTo(puntos[0].x, puntos[0].y);
+            for (let p = 1; p < puntos.length; p++) {
+                ctxGrietas.lineTo(puntos[p].x, puntos[p].y);
+            }
+            ctxGrietas.strokeStyle = "rgba(12, 18, 28, 0.92)";
+            ctxGrietas.lineWidth = Math.random() * 1.8 + 0.9;
             ctxGrietas.stroke();
         }
         ctxGrietas.restore();
     }
 
-    function quebrarEscenarioBanos() {
+    function quebrarDesdeUltimoClic(impactoX, impactoY) {
         cristalRoto = true;
 
-        // Prepara el escenario del bosque justo debajo para que se vea al caer los trozos
         escenarioBosque.classList.add("activo");
+        escenarioBosque.classList.remove("visible-debajo");
 
-        // Oculta el contenedor entero y genera una cuadrícula de fragmentos poligonales
+        const ox = (impactoX / canvasGrietas.width) * 100;
+        const oy = (impactoY / canvasGrietas.height) * 100;
+
+        const puntosBorde = [];
+        const divisiones = 7;
+
+        for (let i = 0; i < divisiones; i++) puntosBorde.push({ x: (i / divisiones) * 100, y: 0 });
+        for (let i = 0; i < divisiones; i++) puntosBorde.push({ x: 100, y: (i / divisiones) * 100 });
+        for (let i = 0; i < divisiones; i++) puntosBorde.push({ x: 100 - (i / divisiones) * 100, y: 100 });
+        for (let i = 0; i < divisiones; i++) puntosBorde.push({ x: 0, y: 100 - (i / divisiones) * 100 });
+
         contenedorCristal.style.opacity = "0";
 
-        const filas = 4;
-        const columnas = 5;
-        const anchoPct = 100 / columnas;
-        const altoPct = 100 / filas;
+        for (let i = 0; i < puntosBorde.length; i++) {
+            const p1 = puntosBorde[i];
+            const p2 = puntosBorde[(i + 1) % puntosBorde.length];
 
-        for (let f = 0; f < filas; f++) {
-            for (let c = 0; c < columnas; c++) {
-                // Crea 2 triángulos por cada celda para simular esquirlas irregulares
-                for (let t = 0; t < 2; t++) {
-                    const fragmento = document.createElement("div");
-                    fragmento.className = "fragmento-cristal";
+            const factorAnillo = 0.32 + Math.random() * 0.22;
+            const m1x = ox + (p1.x - ox) * factorAnillo;
+            const m1y = oy + (p1.y - oy) * factorAnillo;
+            const m2x = ox + (p2.x - ox) * factorAnillo;
+            const m2y = oy + (p2.y - oy) * factorAnillo;
 
-                    const x1 = c * anchoPct;
-                    const y1 = f * altoPct;
-                    const x2 = (c + 1) * anchoPct;
-                    const y2 = (f + 1) * altoPct;
+            crearEsquirlaVidrio(
+                `${ox}% ${oy}%, ${m1x}% ${m1y}%, ${m2x}% ${m2y}%`,
+                (m1x + m2x) / 2 - ox,
+                (m1y + m2y) / 2 - oy,
+                true
+            );
 
-                    if (t === 0) {
-                        fragmento.style.clipPath = `polygon(${x1}% ${y1}%, ${x2}% ${y1}%, ${x1}% ${y2}%)`;
-                    } else {
-                        fragmento.style.clipPath = `polygon(${x2}% ${y1}%, ${x2}% ${y2}%, ${x1}% ${y2}%)`;
-                    }
-
-                    capaFragmentos.appendChild(fragmento);
-
-                    // Anima la caída y dispersión de cada cristal
-                    requestAnimationFrame(() => {
-                        const despX = (Math.random() - 0.5) * 260;
-                        const despY = 300 + Math.random() * 350;
-                        const rotZ = (Math.random() - 0.5) * 90;
-                        const rotX = (Math.random() - 0.5) * 60;
-
-                        fragmento.style.transform = `translate3d(${despX}px, ${despY}px, 0) rotateZ(${rotZ}deg) rotateX(${rotX}deg)`;
-                        fragmento.style.opacity = "0";
-                    });
-                }
-            }
+            crearEsquirlaVidrio(
+                `${m1x}% ${m1y}%, ${p1.x}% ${p1.y}%, ${p2.x}% ${p2.y}%, ${m2x}% ${m2y}%`,
+                (p1.x + p2.x) / 2 - ox,
+                (p1.y + p2.y) / 2 - oy,
+                false
+            );
         }
 
-        // Retira el escenario de baños una vez que los fragmentos han caído
         setTimeout(() => {
             escenarioBanos.classList.remove("activo");
             escenarioBanos.style.display = "none";
-        }, 1300);
+        }, 1450);
+    }
+
+    function crearEsquirlaVidrio(poligonoClip, dirX, dirY, esCentral) {
+        const esquirla = document.createElement("div");
+        esquirla.className = "esquirla-vidrio";
+        esquirla.style.clipPath = `polygon(${poligonoClip})`;
+
+        const brilloAngulo = Math.floor(Math.random() * 360);
+        esquirla.style.backgroundImage = `
+            linear-gradient(${brilloAngulo}deg, rgba(255,255,255,0.28) 0%, rgba(180,220,245,0.08) 45%, rgba(10,20,35,0.22) 100%),
+            url('baños/baldosas.png')
+        `;
+        esquirla.style.backgroundSize = "100% 100%, 100% 100%";
+
+        capaFragmentos.appendChild(esquirla);
+
+        requestAnimationFrame(() => {
+            const impulso = esCentral ? 2.4 : 1.3;
+            const despX = dirX * impulso + (Math.random() - 0.5) * 90;
+            const despY = 340 + Math.abs(dirY) * 1.6 + Math.random() * 280;
+            const rotZ = (Math.random() - 0.5) * 110;
+            const rotX = (Math.random() - 0.5) * 85;
+            const rotY = (Math.random() - 0.5) * 85;
+            const escala = esCentral ? 0.92 : 0.98;
+
+            esquirla.style.transform = `translate3d(${despX}px, ${despY}px, 40px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg) scale(${escala})`;
+            esquirla.style.opacity = "0";
+        });
     }
 
     escenarioBanos.addEventListener("click", (e) => {
-        // Solo responde a los clics de fragmentación cuando empañado(1) ya desapareció
-        if (!empanadoDesaparecido || cristalRoto) return;
+        if (!listoParaRomper || cristalRoto) return;
 
         clicsCristal++;
 
@@ -361,23 +499,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const x = (e.clientX - rect.left) * (canvasGrietas.width / rect.width);
         const y = (e.clientY - rect.top) * (canvasGrietas.height / rect.height);
 
-        // Efecto de impacto en la pantalla
         contenedorCristal.classList.remove("sacudida");
-        void contenedorCristal.offsetWidth; // Reinicia la animación CSS
+        void contenedorCristal.offsetWidth;
         contenedorCristal.classList.add("sacudida");
 
         if (clicsCristal === 1 || clicsCristal === 2) {
-            dibujarGrieta(x, y, clicsCristal);
+            dibujarGrietaOscura(x, y, clicsCristal);
         } else if (clicsCristal >= 3) {
-            dibujarGrieta(x, y, 3);
-            quebrarEscenarioBanos();
+            dibujarGrietaOscura(x, y, 3);
+            quebrarDesdeUltimoClic(x, y);
         }
     });
 
     // =========================================
-    // 5. ESCENARIO 2 Y 3: BOSQUE -> COLMENA + ABEJAS + TEXTO
+    // 6. ESCENARIO 3 Y 4: BOSQUE -> COLMENA + ABEJAS + TEXTO (SIN TILDES)
     // =========================================
-    const mensajeColmena = "que una colmena tenía\ndentro de mi corazón.";
+    const mensajeColmena = "que una colmena tenia\ndentro de mi corazon.";
 
     function iniciarMaquinaEscribir() {
         let indice = 0;

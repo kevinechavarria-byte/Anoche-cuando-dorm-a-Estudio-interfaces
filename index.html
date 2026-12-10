@@ -11,9 +11,27 @@
     <div id="visor" class="visor">
         <div id="camara" class="camara">
 
-            <!-- ESCENARIO 1: BAÑOS (PRIMERO) -->
-            <section id="escenario-banos" class="escenario banos activo">
-                <!-- Capa que se fragmentará al 3er clic -->
+            <!-- ESCENARIO 1: HABITACION (ÚNICO ACTIVO AL INICIO) -->
+            <section id="escenario-habitacion" class="escenario habitacion activo">
+                <!-- Capas de fondos del cuarto para transición suave -->
+                <div id="cuarto-fondo-1" class="capa-fondo-cuarto fondo-1 visible"></div>
+                <div id="cuarto-fondo-2" class="capa-fondo-cuarto fondo-2"></div>
+                <div id="cuarto-fondo-3" class="capa-fondo-cuarto fondo-3"></div>
+
+                <!-- Elementos de la habitación -->
+                <div id="cobija" class="cobija"></div>
+                <div id="sombra" class="sombra"></div>
+                <div id="sombra-acostada" class="sombra-acostada"></div>
+
+                <!-- Texto amarillo #FFD400 -->
+                <div id="caja-texto-habitacion" class="caja-texto-habitacion">
+                    <p id="texto-habitacion" class="texto-habitacion">Anoche cuando dormia...
+soñe</p>
+                </div>
+            </section>
+
+            <!-- ESCENARIO 2: BAÑOS -->
+            <section id="escenario-banos" class="escenario banos">
                 <div id="contenedor-cristal" class="contenedor-cristal">
                     <div class="fondo-baldosas"></div>
 
@@ -24,26 +42,20 @@ manantial de nueva vida
 de donde nunca bebi?</p>
                     </div>
 
-                    <!-- Capa de empañado(1) que se borra al mantener clic -->
                     <canvas id="canvas-empanado" class="canvas-empanado"></canvas>
-
-                    <!-- Efecto de gotas resbalando por el cristal -->
                     <canvas id="canvas-gotas" class="canvas-gotas"></canvas>
-
-                    <!-- Capa donde se dibujan las grietas en los clics 1 y 2 -->
                     <canvas id="canvas-grietas" class="canvas-grietas"></canvas>
                 </div>
 
-                <!-- Contenedor donde se generan los fragmentos de cristal al 3er clic -->
                 <div id="capa-fragmentos" class="capa-fragmentos"></div>
             </section>
 
-            <!-- ESCENARIO 2: BOSQUE (SEGUNDO) -->
+            <!-- ESCENARIO 3: BOSQUE -->
             <section id="escenario-bosque" class="escenario bosque">
                 <div id="puerta" class="puerta" role="button" tabindex="0" aria-label="Abrir puerta"></div>
             </section>
 
-            <!-- ESCENARIO 3: COLMENA (TERCERO) -->
+            <!-- ESCENARIO 4: COLMENA -->
             <section id="escenario-colmena" class="escenario colmena">
                 <div id="corazon" class="corazon"></div>
                 

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiencia Interactiva</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Filtro SVG invisible para dar ondulación líquida realista a cascadas y agua -->
+    <svg width="0" height="0" style="position: absolute; pointer-events: none;">
+        <defs>
+            <filter id="filtro-acuoso" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence id="turbulencia-agua" type="fractalNoise" baseFrequency="0.014 0.038" numOctaves="3" seed="2" result="ruido" />
+                <feDisplacementMap in="SourceGraphic" in2="ruido" scale="14" xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+        </defs>
+    </svg>
+
+    <div id="visor" class="visor">
+        <div id="camara" class="camara">
+
+            <!-- ESCENARIO 1: HABITACION (ÚNICO ACTIVO AL INICIO) -->
+            <section id="escenario-habitacion" class="escenario habitacion activo">
+                <!-- Fondos del cuarto -->
+                <div id="cuarto-fondo-1" class="capa-fondo-cuarto fondo-1 visible"></div>
+                <div id="cuarto-fondo-2" class="capa-fondo-cuarto fondo-2"></div>
+                <div id="cuarto-fondo-3" class="capa-fondo-cuarto fondo-3"></div>
+                <div id="cuarto-fondo-4" class="capa-fondo-cuarto fondo-4"></div>
+
+                <!-- Capa de brillos, destellos y filtro de iluminación para fondo 4 -->
+                <canvas id="canvas-brillos" class="canvas-brillos"></canvas>
+
+                <!-- Oscurecimiento momentáneo durante "¡bendita ilusion!" -->
+                <div id="velo-oscuro" class="velo-oscuro"></div>
+
+                <!-- Elementos iniciales de la habitación -->
+                <div id="cobija" class="cobija"></div>
+                <div id="sombra" class="sombra"></div>
+                <div id="sombra-acostada" class="sombra-acostada"></div>
+
+                <!-- Texto amarillo #FFD400 -->
+                <div id="caja-texto-habitacion" class="caja-texto-habitacion">
+                    <p id="texto-habitacion" class="texto-habitacion">Anoche cuando dormia...
+soñe</p>
+                </div>
+
+                <!-- Elemento Nube (nube 1..4 -> nube) -->
+                <div id="nube" class="nube"></div>
+
+                <!-- Palabras interactivas de la nube (#816BFF -> "¡bendita ilusion!") -->
+                <button id="palabra-bendita" class="palabra-nube" type="button">bendita</button>
+                <button id="palabra-ilusion" class="palabra-nube" type="button">ilusion</button>
+                <div id="texto-bendita-ilusion" class="texto-bendita-ilusion">¡bendita ilusion!</div>
+
+                <!-- Contenedor de los 8 ojos (Lagrimas/ojo 1..5) -->
+                <div id="capa-ojos" class="capa-ojos">
+                    <div class="ojo ojo-pos-1" data-index="0" style="background-image: url('Lagrimas/ojo 1.png');"></div>
+                    <div class="ojo ojo-pos-2" data-index="1" style="background-image: url('Lagrimas/ojo 4.png');"></div>
+                    <div class="ojo ojo-pos-3" data-index="2" style="background-image: url('Lagrimas/ojo 2.png');"></div>
+                    <div class="ojo ojo-pos-4" data-index="3" style="background-image: url('Lagrimas/ojo 4.png');"></div>
+                    <div class="ojo ojo-pos-5" data-index="4" style="background-image: url('Lagrimas/ojo 3.png');"></div>
+                    <div class="ojo ojo-pos-6" data-index="5" style="background-image: url('Lagrimas/ojo 1.png');"></div>
+                    <div class="ojo ojo-pos-7" data-index="6" style="background-image: url('Lagrimas/ojo 5.png');"></div>
+                    <div class="ojo ojo-pos-8" data-index="7" style="background-image: url('Lagrimas/ojo 2.png');"></div>
+                </div>
+
+                <!-- Contenedor de las 8 cascadas (modo Trama + onda acuosa) -->
+                <div id="capa-cascadas" class="capa-cascadas">
+                    <div class="cascada cascada-pos-1" data-index="0"></div>
+                    <div class="cascada cascada-pos-2" data-index="1"></div>
+                    <div class="cascada cascada-pos-3" data-index="2"></div>
+                    <div class="cascada cascada-pos-4" data-index="3"></div>
+                    <div class="cascada cascada-pos-5" data-index="4"></div>
+                    <div class="cascada cascada-pos-6" data-index="5"></div>
+                    <div class="cascada cascada-pos-7" data-index="6"></div>
+                    <div class="cascada cascada-pos-8" data-index="7"></div>
+                </div>
+
+                <!-- Gotas de agua desprendiéndose de las cascadas -->
+                <canvas id="canvas-gotas-cascada" class="canvas-gotas-cascada"></canvas>
+
+                <!-- Contenedor superior para los textos rojos #C70000 que salen de los ojos -->
+                <div id="capa-textos-ojos" class="capa-textos-ojos"></div>
+            </section>
+
+            <!-- CAPA GLOBAL DE AGUA (PUENTE INVISIBLE ENTRE HABITACIÓN Y BAÑO) -->
+            <div id="agua-subiendo" class="agua-subiendo">
+                <div class="agua-imagen"></div>
+                <div id="agua-capa-solida" class="agua-capa-solida"></div>
+            </div>
+
+            <!-- ESCENARIO 2: BAÑOS -->
+            <section id="escenario-banos" class="escenario banos">
+                <div id="contenedor-cristal" class="contenedor-cristal">
+                    <div class="fondo-baldosas"></div>
+
+                    <div class="caja-texto-banos">
+                        <p class="texto-banos">Di, ¿por que acequia escondida,
+agua, vienes hasta mi,
+manantial de nueva vida
+de donde nunca bebi?</p>
+                    </div>
+
+                    <canvas id="canvas-empanado" class="canvas-empanado"></canvas>
+                    <canvas id="canvas-gotas" class="canvas-gotas"></canvas>
+                    <canvas id="canvas-grietas" class="canvas-grietas"></canvas>
+                </div>
+
+                <div id="capa-fragmentos" class="capa-fragmentos"></div>
+            </section>
+
+            <!-- ESCENARIO 3: BOSQUE -->
+            <section id="escenario-bosque" class="escenario bosque">
+                <div id="puerta" class="puerta" role="button" tabindex="0" aria-label="Abrir puerta"></div>
+            </section>
+
+            <!-- ESCENARIO 4: COLMENA -->
+            <section id="escenario-colmena" class="escenario colmena">
+                <div id="corazon" class="corazon"></div>
+                
+                <div id="caja-texto" class="caja-texto">
+                    <p id="texto-poema" class="texto-poema"></p>
+                </div>
+
+                <canvas id="canvas-abejas" class="canvas-abejas"></canvas>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
